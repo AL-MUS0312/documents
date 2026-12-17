@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob:">
+<title>Obyektivka konstruktori</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#dfe6ee;color:#14233b;font:16px/1.45 system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;max-width:1200px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:0 0 4px}
+p{margin:0 0 12px}
+label{display:block;margin:8px 0 2px;font-size:.9rem}
+input,textarea{width:100%;font:inherit;padding:8px;border:1px solid #8495ad;border-radius:4px;background:#fff;color:#14233b}
+button{font:inherit;padding:10px 16px;margin:12px 8px 0 0;border:0;border-radius:4px;background:#1b4f9c;color:#fff;cursor:pointer}
+#sheet{background:#fff;color:#000;padding:36px;font:14px/1.4 "Times New Roman",serif;overflow-wrap:anywhere;align-self:start}
+#sheet h2,#sheet h3{text-align:center;margin:0 0 8px;font-size:16px}
+#photo{float:right;width:90px;height:120px;object-fit:cover;margin-left:12px}
+.row{margin:4px 0}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+td,th{border:1px solid #000;padding:4px;vertical-align:top}
+.work{white-space:pre-wrap}
+#rel{break-before:page;margin-top:32px}
+@media(max-width:760px){main{grid-template-columns:1fr}#sheet{padding:16px;font-size:12px}}
+@media print{@page{size:A4;margin:15mm}body{background:#fff}main{display:block;padding:0}#form{display:none}#sheet{padding:0;font-size:12pt}}
+</style>
+</head>
+<body>
+<main>
+<section id="form">
+<h1>Obyektivka konstruktori</h1>
+<p>Ma’lumotlaringiz hech qayerga yuborilmaydi va saqlanmaydi. Sahifani yopsangiz, hammasi o‘chadi. Istalgan maydonni bo‘sh qoldirish mumkin.</p>
+<div id="fields"></div>
+<label for="file">Rasm (3×4)</label>
+<input type="file" id="file" accept="image/*">
+<label for="work">Mehnat faoliyati (har bir qatorga bittadan)</label>
+<textarea id="work" rows="4" placeholder="2025–h.v. – universitet IT bo‘limi xodimi"></textarea>
+<p style="margin-top:16px">Yaqin qarindoshlar</p>
+<div id="people"></div>
+<button type="button" id="add">Qarindosh qo‘shish</button>
+<button type="button" id="print">PDF saqlash yoki chop etish</button>
+</section>
+<article id="sheet">
+<h2>MA’LUMOTNOMA</h2>
+<img id="photo" alt="" hidden>
+<h3 id="name"></h3>
+<div id="out"></div>
+<h3>MEHNAT FAOLIYATI</h3>
+<div class="work" id="workOut"></div>
+<section id="rel">
+<h3>Yaqin qarindoshlari haqida MA’LUMOT</h3>
+<table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
+</section>
+</article>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const F=['Familiyasi, ismi, otasining ismi','Lavozimi (qachondan)','Tug‘ilgan yili','Tug‘ilgan joyi','Millati','Partiyaviyligi','Ma’lumoti','Tamomlagan (qachon, qayerni)','Mutaxassisligi','Ilmiy darajasi','Ilmiy unvoni','Qaysi chet tillarini biladi','Davlat mukofotlari','Deputatligi'];
+const R=['Qarindoshligi','F.I.Sh.','Tug‘ilgan yili va joyi','Ish joyi va lavozimi','Turar joyi'];
+function field(box,text){
+  const l=document.createElement('label'),i=document.createElement('input');
+  l.textContent=text;i.autocomplete='off';l.append(i);box.append(l);return i;
+}
+F.forEach((t,n)=>{
+  const i=field($('fields'),t);
+  let target=$('name');
+  if(n){
+    const d=document.createElement('div'),b=document.createElement('b');
+    target=document.createElement('span');d.className='row';b.textContent=t+': ';
+    d.append(b,target);$('out').append(d);
+  }
+  i.oninput=()=>target.textContent=i.value;
+});
+R.forEach(t=>{const h=document.createElement('th');h.textContent=t;$('head').append(h)});
+function addPerson(){
+  const box=document.createElement('fieldset'),tr=document.createElement('tr');
+  R.forEach(t=>{const td=document.createElement('td');tr.append(td);field(box,t).oninput=e=>td.textContent=e.target.value});
+  const del=document.createElement('button');
+  del.type='button';del.textContent='O‘chirish';del.onclick=()=>{box.remove();tr.remove()};
+  box.append(del);$('people').append(box);$('rows').append(tr);
+}
+$('add').onclick=addPerson;addPerson();
+$('work').oninput=e=>$('workOut').textContent=e.target.value;
+$('file').onchange=e=>{
+  const f=e.target.files[0],p=$('photo');
+  p.hidden=!f;if(f)p.src=URL.createObjectURL(f);
+};
+$('print').onclick=()=>window.print();
+</script>
+</body>
+</html>
